@@ -14,18 +14,17 @@ class DiceLoss(nn.Module):
         pred = F.softmax(pred, dim=1)
         
         B, C, H, W = pred.shape
-        target_one_hot = F.one_hot(target.long(), num_classes=C)  # (B, H, W, C)
-        target_one_hot = target_one_hot.permute(0, 3, 1, 2).float()  # (B, C, H, W)
+        target_one_hot = F.one_hot(target.long(), num_classes=C)
+        target_one_hot = target_one_hot.permute(0, 3, 1, 2).float()
         
-        pred = pred.view(B, C, -1)  # (B, C, H*W)
+        pred = pred.view(B, C, -1)
         target_one_hot = target_one_hot.view(B, C, -1)
         
-        intersection = (pred * target_one_hot).sum(dim=2)  # (B, C)
-        union = pred.sum(dim=2) + target_one_hot.sum(dim=2)  # (B, C)
+        intersection = (pred * target_one_hot).sum(dim=2)
+        union = pred.sum(dim=2) + target_one_hot.sum(dim=2)
         
         dice = (2. * intersection + self.smooth) / (union + self.smooth)
         
-        # Average over batch and classes
         return 1.0 - dice.mean()
 
 
@@ -33,16 +32,16 @@ class FocalLoss(nn.Module):
     
     def __init__(self, alpha=None, gamma=2.0, reduction='mean'):
         super().__init__()
-        self.alpha = alpha  # (C,) tensor or None
+        self.alpha = alpha
         self.gamma = gamma
         self.reduction = reduction
     
     def forward(self, pred, target):
-        ce_loss = F.cross_entropy(pred, target.long(), reduction='none')  # (B, H, W)
+        ce_loss = F.cross_entropy(pred, target.long(), reduction='none')
         
         p = F.softmax(pred, dim=1)
-        target_expanded = target.unsqueeze(1).long()  # (B, 1, H, W)
-        p_t = p.gather(dim=1, index=target_expanded).squeeze(1)  # (B, H, W)
+        target_expanded = target.unsqueeze(1).long()
+        p_t = p.gather(dim=1, index=target_expanded).squeeze(1)
         
         focal_weight = (1.0 - p_t) ** self.gamma
         
@@ -100,7 +99,7 @@ def compute_dice_score(pred, target, num_classes=2):
             dice = (2.0 * intersection) / union
             dice_scores.append(dice.item())
         else:
-            dice_scores.append(1.0)  # Perfect if class not present
+            dice_scores.append(1.0)
     
     return sum(dice_scores) / len(dice_scores)
 

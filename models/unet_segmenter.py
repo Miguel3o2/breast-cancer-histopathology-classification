@@ -40,7 +40,7 @@ class UNetSegmenter(nn.Module):
         self.bottleneck = DoubleConv(512, 1024)
         
         self.upconv4 = nn.ConvTranspose2d(1024, 512, 2, stride=2)
-        self.dec4 = DoubleConv(1024, 512)  # 1024 = 512 (upconv) + 512 (skip)
+        self.dec4 = DoubleConv(1024, 512)
         
         self.upconv3 = nn.ConvTranspose2d(512, 256, 2, stride=2)
         self.dec3 = DoubleConv(512, 256)
@@ -63,26 +63,25 @@ class UNetSegmenter(nn.Module):
         self.seg_classes = seg_classes
     
     def forward(self, x, return_features=False):
-        e1 = self.enc1(x)  # (B, 64, H, W)
+        e1 = self.enc1(x)
         p1 = self.pool1(e1)
         
-        e2 = self.enc2(p1)  # (B, 128, H/2, W/2)
+        e2 = self.enc2(p1)
         p2 = self.pool2(e2)
         
-        e3 = self.enc3(p2)  # (B, 256, H/4, W/4)
+        e3 = self.enc3(p2)
         p3 = self.pool3(e3)
         
-        e4 = self.enc4(p3)  # (B, 512, H/8, W/8)
+        e4 = self.enc4(p3)
         p4 = self.pool4(e4)
         
-        # Bottleneck
-        b = self.bottleneck(p4)  # (B, 1024, H/16, W/16)
+        b = self.bottleneck(p4)
         
-        cls_features = self.global_pool(b).view(b.size(0), -1)  # (B, 1024)
-        cls_logits = self.cls_fc(cls_features)  # (B, num_classes)
+        cls_features = self.global_pool(b).view(b.size(0), -1)
+        cls_logits = self.cls_fc(cls_features)
         
         d4 = self.upconv4(b)
-        d4 = torch.cat([d4, e4], dim=1)  # Skip connection
+        d4 = torch.cat([d4, e4], dim=1)
         d4 = self.dec4(d4)
         
         d3 = self.upconv3(d4)
@@ -97,7 +96,7 @@ class UNetSegmenter(nn.Module):
         d1 = torch.cat([d1, e1], dim=1)
         d1 = self.dec1(d1)
         
-        seg_logits = self.seg_out(d1)  # (B, seg_classes, H, W)
+        seg_logits = self.seg_out(d1)
         
         if return_features:
             return cls_logits, seg_logits, cls_features
@@ -122,8 +121,8 @@ if __name__ == '__main__':
     
     print(f"\nForward pass test:")
     print(f"  Input: {dummy_input.shape}")
-    print(f"  Classification output: {cls_out.shape}")  # (2, 2)
-    print(f"  Segmentation output: {seg_out.shape}")  # (2, 2, 224, 224)
+    print(f"  Classification output: {cls_out.shape}")
+    print(f"  Segmentation output: {seg_out.shape}")
     
     print("\n✓ UNetSegmenter working correctly!")
     print("\nNext step: Create models/losses.py")

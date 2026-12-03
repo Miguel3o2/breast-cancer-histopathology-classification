@@ -97,16 +97,16 @@ def get_dataloaders(batch_size=32, num_workers=4, img_size=224,
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,              # Shuffle training data
+        shuffle=True,
         num_workers=num_workers,
-        pin_memory=True,           # Faster CPU->GPU transfer
-        drop_last=True             # Drop incomplete final batch (for BatchNorm stability)
+        pin_memory=True,
+        drop_last=True
     )
     
     val_loader = DataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,             # No shuffling for validation
+        shuffle=False,
         num_workers=num_workers,
         pin_memory=True
     )

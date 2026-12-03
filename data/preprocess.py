@@ -8,7 +8,7 @@ from sklearn.model_selection import train_test_split
 def extract_patient_id(filename):
     parts = filename.split('-')
     if len(parts) >= 3:
-        return parts[2]  # Patient ID is the 3rd part
+        return parts[2]
     return None
 
 def create_splits(df, train_ratio=0.70, val_ratio=0.15, test_ratio=0.15, seed=42):
@@ -22,7 +22,7 @@ def create_splits(df, train_ratio=0.70, val_ratio=0.15, test_ratio=0.15, seed=42
     df['strat_key'] = df['label'] + '_' + df['magnification']
     
     patient_df = df.groupby('patient_id').agg({
-        'strat_key': 'first',  # All images from same patient have same strat_key
+        'strat_key': 'first',
         'label': 'first'
     }).reset_index()
     

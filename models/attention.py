@@ -20,22 +20,22 @@ class FeatureAttention(nn.Module):
             nn.Linear(img_dim * 2, hidden_dim),
             nn.ReLU(),
             nn.Dropout(0.3),
-            nn.Linear(hidden_dim, 2)  # 2 scores: [img, clin]
+            nn.Linear(hidden_dim, 2)
         )
     
     def forward(self, img_features, clin_features):
-        clin_proj = self.clin_proj(clin_features)  # (B, D_img)
+        clin_proj = self.clin_proj(clin_features)
         
-        combined = torch.cat([img_features, clin_proj], dim=1)  # (B, D_img*2)
+        combined = torch.cat([img_features, clin_proj], dim=1)
         
-        scores = self.attention(combined)  # (B, 2)
+        scores = self.attention(combined)
         
-        weights = F.softmax(scores, dim=1)  # (B, 2)
+        weights = F.softmax(scores, dim=1)
         
-        weight_img = weights[:, 0].unsqueeze(1)  # (B, 1)
-        weight_clin = weights[:, 1].unsqueeze(1)  # (B, 1)
+        weight_img = weights[:, 0].unsqueeze(1)
+        weight_clin = weights[:, 1].unsqueeze(1)
         
-        fused = weight_img * img_features + weight_clin * clin_proj  # (B, D_img)
+        fused = weight_img * img_features + weight_clin * clin_proj
         
         return fused, weights
 
@@ -55,8 +55,8 @@ class ChannelAttention(nn.Module):
     
     def forward(self, x):
         B, C, _, _ = x.shape
-        y = self.avg_pool(x).view(B, C)  # (B, C)
-        y = self.fc(y).view(B, C, 1, 1)  # (B, C, 1, 1)
+        y = self.avg_pool(x).view(B, C)
+        y = self.fc(y).view(B, C, 1, 1)
         return x * y.expand_as(x)
 
 
@@ -69,13 +69,13 @@ class SpatialAttention(nn.Module):
         self.sigmoid = nn.Sigmoid()
     
     def forward(self, x):
-        avg_out = torch.mean(x, dim=1, keepdim=True)  # (B, 1, H, W)
-        max_out, _ = torch.max(x, dim=1, keepdim=True)  # (B, 1, H, W)
+        avg_out = torch.mean(x, dim=1, keepdim=True)
+        max_out, _ = torch.max(x, dim=1, keepdim=True)
         
-        y = torch.cat([avg_out, max_out], dim=1)  # (B, 2, H, W)
+        y = torch.cat([avg_out, max_out], dim=1)
         
-        y = self.conv(y)  # (B, 1, H, W)
-        weights = self.sigmoid(y)  # (B, 1, H, W)
+        y = self.conv(y)
+        weights = self.sigmoid(y)
         
         return x * weights
 
@@ -105,9 +105,8 @@ if __name__ == '__main__':
     print("Testing Attention Mechanisms")
     print("=" * 70)
     
-    B = 4  # batch size
+    B = 4
     
-    # Test Feature Attention
     print("\n1. Feature Attention:")
     img_feat = torch.randn(B, 2048)
     clin_feat = torch.randn(B, 128)

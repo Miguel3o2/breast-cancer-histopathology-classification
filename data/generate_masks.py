@@ -12,7 +12,6 @@ def generate_mask_from_image(image_path, label):
     H, W = img.shape[:2]
     
     if label == 'benign':
-        # Benign: no tumor regions
         return np.zeros((H, W), dtype=np.uint8)
     
     elif label == 'malignant':

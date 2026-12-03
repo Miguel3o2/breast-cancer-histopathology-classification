@@ -20,7 +20,7 @@ def sensitivity(y_true, y_pred):
     tn, fp, fn, tp = cm.ravel()
     
     if (tp + fn) == 0:
-        return 0.0  # No positive samples
+        return 0.0
     
     return tp / (tp + fn)
 
@@ -30,7 +30,7 @@ def specificity(y_true, y_pred):
     tn, fp, fn, tp = cm.ravel()
     
     if (tn + fp) == 0:
-        return 0.0  # No negative samples
+        return 0.0
     
     return tn / (tn + fp)
 
@@ -40,7 +40,7 @@ def ppv(y_true, y_pred):
     tn, fp, fn, tp = cm.ravel()
     
     if (tp + fp) == 0:
-        return 0.0  # No positive predictions
+        return 0.0
     
     return tp / (tp + fp)
 
@@ -75,7 +75,6 @@ def compute_roc_auc(y_true, y_probs):
     try:
         return roc_auc_score(y_true, y_probs)
     except ValueError:
-        # Happens if only one class in y_true
         return 0.0
 
 
@@ -129,7 +128,7 @@ def torch_to_numpy(outputs, labels):
     y_pred = preds.cpu().numpy()
     y_true = labels.cpu().numpy()
     probs = torch.softmax(outputs, dim=1)
-    y_probs = probs[:, 1].cpu().numpy()  # probability of class 1 (malignant)
+    y_probs = probs[:, 1].cpu().numpy()
     
     return y_true, y_pred, y_probs
 

@@ -11,7 +11,7 @@ class ResNetClassifier(nn.Module):
         
         self.backbone = models.resnet50(pretrained=pretrained)
         
-        num_features = self.backbone.fc.in_features  # 2048
+        num_features = self.backbone.fc.in_features
         
         self.backbone.fc = nn.Sequential(
             nn.Dropout(dropout),
@@ -40,7 +40,7 @@ class ResNetClassifier(nn.Module):
             x = self.backbone.layer4(x)
             
             x = self.backbone.avgpool(x)
-            features = torch.flatten(x, 1)  # (B, 2048)
+            features = torch.flatten(x, 1)
             
             logits = self.backbone.fc(features)
             return logits, features
@@ -49,7 +49,7 @@ class ResNetClassifier(nn.Module):
     
     def freeze_backbone(self):
         for name, param in self.backbone.named_parameters():
-            if 'fc' not in name:  # Don't freeze the FC layer
+            if 'fc' not in name:
                 param.requires_grad = False
         
         print("✓ Backbone frozen (feature extraction mode)")
@@ -86,10 +86,10 @@ if __name__ == '__main__':
     output = model(dummy_input)
     print(f"\nForward pass test:")
     print(f"  Input: {dummy_input.shape}")
-    print(f"  Output: {output.shape}")  # Should be (4, 2)
+    print(f"  Output: {output.shape}")
     
     logits, features = model(dummy_input, return_features=True)
-    print(f"  Features: {features.shape}")  # Should be (4, 2048)
+    print(f"  Features: {features.shape}")
     
     print("\nTesting freeze/unfreeze:")
     model.freeze_backbone()

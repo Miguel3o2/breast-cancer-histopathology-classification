@@ -107,7 +107,6 @@ def train(args):
         history['train_loss'].append(train_loss)
         history['val_metrics'].append(val_metrics)
         
-        # Print
         print(f"Epoch {epoch:02d}/{args.epochs}  "
               f"loss {train_loss:.4f}  "
               f"acc {val_metrics['accuracy']:.4f}  "

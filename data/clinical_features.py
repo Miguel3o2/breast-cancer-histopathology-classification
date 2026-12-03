@@ -14,7 +14,7 @@ def simulate_clinical_features(df, seed=42):
     for label in df['label']:
         if label == 'benign':
             age = np.random.normal(45, 12)
-        else:  # malignant
+        else:
             age = np.random.normal(58, 15)
         
         age = np.clip(age, 20, 90)
@@ -25,10 +25,8 @@ def simulate_clinical_features(df, seed=42):
     sizes = []
     for label in df['label']:
         if label == 'benign':
-            # Benign: smaller (mean 15mm, std 8)
             size = np.random.normal(15, 8)
         else:
-            # Malignant: larger (mean 28mm, std 12)
             size = np.random.normal(28, 12)
         
         size = np.clip(size, 5, 50)
@@ -39,10 +37,8 @@ def simulate_clinical_features(df, seed=42):
     family_history = []
     for label in df['label']:
         if label == 'benign':
-            # 10% of benign cases have family history
             has_history = np.random.random() < 0.10
         else:
-            # 30% of malignant cases have family history
             has_history = np.random.random() < 0.30
         
         family_history.append(int(has_history))
